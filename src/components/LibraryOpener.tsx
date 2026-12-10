@@ -3,20 +3,29 @@ import { IoIosBook } from "react-icons/io"
 import "./LibraryOpener.css"
 
 interface Props {
-    bookCount?: number,
-    showLibrary?: () => void
+    bookCount: number,
+    showLibrary: () => void,
+    libraryOpen: boolean,
+    toggleRef: React.Ref<HTMLButtonElement>
 }
-    
 
-const LibraryOpener: React.FC<Props> = (props) => {
+const LibraryOpener: React.FC<Props> = ({ bookCount, showLibrary, libraryOpen, toggleRef }) => {
     return(
-        <nav className="library-opener">
-            <div className="mylibrary" onClick={props.showLibrary}>
-                <IoIosBook className="bookicon"/>
-                <div className="bookcount">{props.bookCount}</div>
+        <div className="library-opener">
+            <button
+                type="button"
+                className="mylibrary"
+                onClick={showLibrary}
+                aria-expanded={libraryOpen}
+                aria-controls="mitt-bibliotek"
+                ref={toggleRef}
+            >
+                <IoIosBook className="bookicon" aria-hidden="true" focusable="false"/>
+                <span className="bookcount" aria-hidden="true">{bookCount}</span>
                 Mitt bibliotek
-            </div>
-        </nav>
+                <span className="visually-hidden">, {bookCount} {bookCount === 1 ? "bok" : "bøker"}</span>
+            </button>
+        </div>
     )
 }
 

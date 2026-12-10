@@ -1,4 +1,4 @@
-import React, {useState, useRef, FormEvent} from 'react'
+import React, {useState, useRef, useEffect, FormEvent, KeyboardEvent} from 'react'
 import { IoIosSearch, IoMdCloseCircle } from "react-icons/io"
 import BookOverview from "./BookOverview"
 import MyLibrary from "./MyLibrary"
@@ -6,89 +6,125 @@ import LibraryOpener from "./LibraryOpener"
 import knausbooks from "../data/knausbooks"
 import "./BookDataAndSearch.css"
 
-const BookDataAndSearch: React.FC = () => {
-    interface BookData {
-        title: string, cover: string, published:string, description:string
-    }
+interface BookData {
+    title: string, cover: string, published:string, description:string
+}
 
+type LibraryState = "closed" | "open" | "closing"
+
+const countText = (n: number): string => `${n} ${n === 1 ? "bok" : "bøker"}`
+
+const BookDataAndSearch: React.FC = () => {
     const [books, setBooks] = useState<BookData[]>(knausbooks)
     const [libraryBooks, setLibraryBooks] = useState<BookData[]>([])
-    const [isLibraryEmpty, setIsLibraryEmpty] = useState<boolean>(true)
-    const [searchString, setSearchString] = useState<string>("")
-    
-    const mySearchSection = useRef<HTMLDivElement>(null)
-    const librarycontainer = useRef<HTMLDivElement>(null)
+    const [libraryState, setLibraryState] = useState<LibraryState>("closed")
+    const [status, setStatus] = useState<string>("")
+
+    const toggleRef = useRef<HTMLButtonElement>(null)
+    const closeRef = useRef<HTMLButtonElement>(null)
+    const returnFocus = useRef<boolean>(false)
+
+    const libraryVisible = libraryState !== "closed"
+    const isLibraryEmpty = libraryBooks.length === 0
+
+    // Flytt fokus inn i biblioteket når det åpnes, og tilbake til knappen når det lukkes.
+    // Gjøres etter render, fordi resten av siden er inert mens biblioteket er åpent.
+    useEffect(() => {
+        if (libraryState === "open") closeRef.current?.focus()
+        if (libraryState === "closed" && returnFocus.current) {
+            returnFocus.current = false
+            toggleRef.current?.focus()
+        }
+    }, [libraryState])
 
     const bookSearch = (e:FormEvent<HTMLInputElement>) => {
-        setSearchString((e.target as HTMLInputElement).value.toLowerCase())
-        setBooks(
-            knausbooks.filter(knausbook => knausbook.title.toLowerCase().includes(searchString)
-        ))
+        // Bruker verdien i feltet direkte, slik at treffene alltid stemmer med det som er skrevet
+        const searchString = (e.target as HTMLInputElement).value.toLowerCase()
+        const result = knausbooks.filter(knausbook => knausbook.title.toLowerCase().includes(searchString))
+        setBooks(result)
+        setStatus(`${countText(result.length)} funnet`)
     }
-    
-    const showLibrary = ():void => {
-        if(librarycontainer != null) {
-            librarycontainer.current!.style.animation = "comeDown 1s forwards"
+
+    const showLibrary = ():void => setLibraryState("open")
+    const hideLibrary = ():void => setLibraryState("closing")
+
+    const onLibraryAnimationEnd = ():void => {
+        if (libraryState === "closing") {
+            returnFocus.current = true
+            setLibraryState("closed")
         }
     }
 
-    const hideLibrary = ():void => {
-        if(librarycontainer != null) {
-            librarycontainer.current!.style.animation = "getUp 1s forwards"
-        }
+    const onLibraryKeyDown = (e: KeyboardEvent<HTMLElement>):void => {
+        if (e.key === "Escape") hideLibrary()
     }
-    
-    const addToLibrary = (i:number):void => { 
+
+    const addToLibrary = (i:number):void => {
         setLibraryBooks( prev => [...prev, books[i] ] );
-        setIsLibraryEmpty(false); 
+        setStatus(`${books[i].title} er lagt til i biblioteket. Du har ${countText(libraryBooks.length + 1)} i biblioteket.`)
     }
 
     const removeFromLibrary = (i:number):void => {
         const libraryCopy = [...libraryBooks]
-        libraryCopy.splice(i, 1)
+        const [removed] = libraryCopy.splice(i, 1)
         setLibraryBooks(libraryCopy)
-        if(libraryCopy.length === 0) setIsLibraryEmpty(true)
-    }
-
-    let statusMessage;
-    if(isLibraryEmpty) {
-        statusMessage = <p style={{color: "white", fontSize: "1.5rem"}}>Ditt bibliotek er tomt</p>;
-    } else {
-        statusMessage = ""
+        setStatus(`${removed.title} er slettet fra biblioteket. Du har ${countText(libraryCopy.length)} i biblioteket.`)
+        // Knappen som ble trykket forsvinner, så fokus flyttes til lukkeknappen
+        closeRef.current?.focus()
     }
 
     return(
         <>
-            <div className="bookoverview">
-                <nav className="searchsection" ref={mySearchSection}>
-                    <LibraryOpener showLibrary={showLibrary} bookCount={libraryBooks.length} />
-                    <div className="searchbar">
-                        <IoIosSearch className="searchicon"/>
-                        <input className="booksearch" type="text" placeholder="Søk på bok" onChange={bookSearch} />
+            <main className="bookoverview" inert={libraryVisible}>
+                <h1 className="visually-hidden">Karl Ove Knausgårds bøker</h1>
+                <div className="searchsection">
+                    <LibraryOpener
+                        showLibrary={showLibrary}
+                        bookCount={libraryBooks.length}
+                        libraryOpen={libraryVisible}
+                        toggleRef={toggleRef}
+                    />
+                    <div className="searchbar" role="search">
+                        <IoIosSearch className="searchicon" aria-hidden="true" focusable="false"/>
+                        <label htmlFor="booksearch" className="visually-hidden">Søk på bok</label>
+                        <input id="booksearch" className="booksearch" type="text" placeholder="Søk på bok" onChange={bookSearch} />
                     </div>
-                </nav>                 
-                    
-                <div className="bookcontainer">
-                    {
-                        books.map( (book, i) => 
-                            <BookOverview key={i} number={i} cover={book.cover} published={book.published} title={book.title} addToLibrary={addToLibrary} />
-                    )}
-                </div>  
-            </div>
-                
-                <div className="librarycontainer" ref={librarycontainer}>
-                    <IoMdCloseCircle className="xclose" onClick={hideLibrary} />
-                    
-                    {/* Adding paragraph if the my library container is empty */}
-                    {statusMessage}
+                </div>
 
+                <ul className="bookcontainer" aria-label="Bøker">
+                    {
+                        books.map( (book, i) =>
+                            <BookOverview key={book.title} number={i} cover={book.cover} published={book.published} title={book.title} addToLibrary={addToLibrary} />
+                    )}
+                </ul>
+            </main>
+
+            <section
+                id="mitt-bibliotek"
+                className={`librarycontainer is-${libraryState}`}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="mitt-bibliotek-tittel"
+                hidden={!libraryVisible}
+                onAnimationEnd={onLibraryAnimationEnd}
+                onKeyDown={onLibraryKeyDown}
+            >
+                <h2 id="mitt-bibliotek-tittel" className="visually-hidden">Mitt bibliotek</h2>
+                <button type="button" className="xclose" onClick={hideLibrary} ref={closeRef} aria-label="Lukk biblioteket">
+                    <IoMdCloseCircle aria-hidden="true" focusable="false"/>
+                </button>
+
+                {isLibraryEmpty && <p className="library-empty">Ditt bibliotek er tomt</p>}
+
+                <ul className="librarylist">
                     {
                         libraryBooks.map( (libraryBook, i) =>
                             <MyLibrary key={i} number={i} cover={libraryBook.cover} title={libraryBook.title} removeFromLibrary={removeFromLibrary} />
                     )}
-                </div>
+                </ul>
+            </section>
 
-            
+            <p className="visually-hidden" role="status">{status}</p>
         </>
     )}
 

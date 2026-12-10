@@ -4,31 +4,79 @@
     position: relative;
 }
 
+.coversection {
+    position: relative;
+    width: 10rem;
+}
+
 .title, .published { margin: 0; }
 .title { font-size: 1.5rem; }
 .published { font-size: 1.2rem; }
+.cover { display: block; }
 .cover, .coveroverlay, .addedoverlay { width: 10rem; height: 15rem; }
 
 .coveroverlay, .addedoverlay {
     position: absolute; top: 0; left: 0;
     background-color: rgba(0, 0, 0, 0.4);
     display: flex; justify-content: center; align-items: center;
+}
+
+.addedoverlay {
     visibility: hidden;
+}
+
+.addedoverlay.is-visible {
+    animation: added 1s;
+}
+
+/* opacity i stedet for visibility, slik at knappen kan nås med tastatur (WCAG 2.1.1) */
+.coveroverlay {
+    opacity: 0;
+}
+
+.coversection:hover .coveroverlay:not(.is-suppressed),
+.coversection:has(.addbtn:focus-visible) .coveroverlay {
+    opacity: 1;
 }
 
 .addbtn {
     height: 9rem; width: 9rem;
     color: white; cursor: pointer;
+    display: flex;
+    border-radius: 50%;
+}
+
+.addbtn svg {
+    width: 100%;
+    height: 100%;
 }
 
 .added {
-    height: 5rem; width: 13rem;
+    min-height: 5rem; width: 13rem;
+    margin: 0;
     background-color: rgba(0, 0, 0, 0.7);
     font-size: 1.5rem; font-weight: 700;
     line-height: 2.5rem; color: white;
     text-align: center;
 }
 
+/* Berøringsskjerm: ingen hover, så knappen vises alltid i hjørnet av omslaget */
+@media (hover: none) {
+    .coveroverlay {
+        opacity: 1;
+        background-color: transparent;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 0.25rem;
+        box-sizing: border-box;
+    }
+
+    .addbtn {
+        height: 3rem;
+        width: 3rem;
+        background-color: rgba(0, 0, 0, 0.6);
+    }
+}
 
 @keyframes added {
     from {

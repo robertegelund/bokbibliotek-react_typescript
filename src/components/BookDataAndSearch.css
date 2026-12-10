@@ -1,5 +1,7 @@
 .searchsection {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
     width: 100%;
     align-items: center;
     margin-bottom: 1rem;
@@ -7,24 +9,39 @@
 }
 
 .booksearch {
-    height: 1.5rem;
+    min-height: 1.5rem;
+    min-width: 0;
+    flex: 1;
     background-color: transparent;
     color: white;
     font-size: 1.4rem;
     margin-left: 1rem;
-
     padding: 1rem;
-    outline: 0;
     border: none;
     transition: 0.5s;
 }
 
+/* Fokusringen vises rundt hele søkefeltet */
+.booksearch:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+.searchbar:focus-within {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
 .searchbar {
     display: flex;
+    align-items: center;
+    flex: 1 1 16rem;
+    min-width: 0;
 }
 
 .booksearch::placeholder {
     color: white;
+    opacity: 1;
 }
 
 .searchicon {
@@ -32,41 +49,56 @@
     height: 3rem;
     width: 3rem;
     margin-left: 1rem;
-    z-index: 99;
+    flex-shrink: 0;
 }
 
 .bookoverview {
-    position: absolute;
-    top: 25vh;
-    left: 35vw;
     display: flex;
     flex-direction: column;
+    padding: 1rem 1rem 3rem;
 }
 
 .bookcontainer {
-    width: 50vw; height: 500px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
     gap: 2rem;
     background-color: #777;
     padding: 1.2rem;
     border-radius: 0.2rem;
-    overflow: scroll;
 }
 
 .librarycontainer {
-    height: 350px;
-    width: 40vw;
-    position: absolute;
-    top: -100vh;
-    left: 35vw;
+    position: fixed;
+    inset: 0;
+    overflow: auto;
+    padding: 5rem 2rem 2rem;
+    background-color: black;
+    z-index: 500;
+}
+
+/* hidden-attributet må vinne over display fra andre regler */
+.librarycontainer[hidden] {
+    display: none;
+}
+
+.librarycontainer.is-open {
+    animation: comeDown 1s forwards;
+}
+
+.librarycontainer.is-closing {
+    animation: getUp 1s forwards;
+}
+
+.librarylist {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
     gap: 2rem;
-    overflow: auto;
-    padding: 2rem;
-    background-color: black;
-    z-index: 500;
+}
+
+.library-empty {
+    color: white;
+    font-size: 1.5rem;
+    margin: 0 0 1rem;
 }
 
 .xclose {
@@ -75,14 +107,24 @@
     top: 1.5rem;
     height: 3.2rem;
     width: 3.2rem;
-    color:  #555;
+    /* Lysere grå enn før: ikonet må ha kontrast minst 3:1 mot svart (WCAG 1.4.11) */
+    color: #aaa;
     cursor: pointer;
     z-index: 600;
+    display: flex;
+}
+
+.xclose svg {
+    width: 100%;
+    height: 100%;
 }
 
 @keyframes comeDown {
+    from {
+        top: -100vh;
+    }
     to {
-        top: 0vh;
+        top: 0;
     }
 }
 
@@ -90,8 +132,55 @@
     from {
         top: 0;
     }
-    
+
     to {
         top: -100vh;
+    }
+}
+
+@media (min-width: 64em) {
+    .searchsection {
+        flex-wrap: nowrap;
+    }
+
+    .searchbar {
+        flex: 0 1 auto;
+    }
+
+    .booksearch {
+        flex: 0 1 auto;
+    }
+
+    .bookoverview {
+        position: absolute;
+        top: 25vh;
+        left: 35vw;
+        padding: 0;
+    }
+
+    .bookcontainer {
+        width: 50vw;
+        height: 500px;
+        overflow: auto;
+    }
+
+    .librarycontainer {
+        position: absolute;
+        inset: auto;
+        top: 0;
+        left: 35vw;
+        height: 350px;
+        width: 40vw;
+        padding: 2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .booksearch {
+        transition: none;
+    }
+
+    .librarycontainer.is-open, .librarycontainer.is-closing {
+        animation-duration: 1ms;
     }
 }
