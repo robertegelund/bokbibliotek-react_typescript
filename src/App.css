@@ -1,9 +1,16 @@
 
 .app {
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
 }
 
 ::-webkit-scrollbar {
     display: none;
+}
+
+/* Desktop: samme faste oppsett som før, uten rulling av selve siden */
+@media (min-width: 64em) {
+    .app {
+        height: 100vh;
+        overflow: hidden;
+    }
 }

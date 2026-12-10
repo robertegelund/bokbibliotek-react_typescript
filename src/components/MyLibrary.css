@@ -2,6 +2,15 @@
     position: relative;
 }
 
+.librarycoversection {
+    position: relative;
+    width: 10rem;
+}
+
+.librarycover {
+    display: block;
+}
+
 .librarycover, .libraryoverlay {
     width: 10rem; height: 15rem;
 }
@@ -11,7 +20,12 @@
     display: flex;
     background-color: rgba(0, 0, 0, 0.4);
     justify-content: center; align-items: center;
-    visibility: hidden;
+    opacity: 0;
+}
+
+.librarycoversection:hover .libraryoverlay,
+.librarycoversection:has(.removebtn:focus-visible) .libraryoverlay {
+    opacity: 1;
 }
 
 .removebtn {
@@ -19,4 +33,30 @@
     width: 8rem;
     color: white;
     cursor: pointer;
+    display: flex;
+    border-radius: 0.25rem;
+}
+
+.removebtn svg {
+    width: 100%;
+    height: 100%;
+}
+
+@media (hover: none) {
+    .libraryoverlay {
+        opacity: 1;
+        background-color: transparent;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 0.25rem;
+        box-sizing: border-box;
+    }
+
+    .removebtn {
+        height: 3rem;
+        width: 3rem;
+        padding: 0.4rem;
+        box-sizing: border-box;
+        background-color: rgba(0, 0, 0, 0.6);
+    }
 }

@@ -1,7 +1,18 @@
 .knausgaard {
+    position: fixed;
+    top: 0;
+    left: 0;
     height: 100vh;
     width: 100vw;
-    position: relative;
+    object-fit: cover;
+    object-position: 20% top;
     filter: opacity(0.85);
-    z-index: -99;
+    z-index: -1;
+    pointer-events: none;
+}
+
+@media (min-width: 64em) {
+    .knausgaard {
+        object-fit: fill;
+    }
 }

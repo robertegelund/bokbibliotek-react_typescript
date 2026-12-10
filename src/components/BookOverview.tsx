@@ -1,4 +1,4 @@
-import React, { useRef } from "react"
+import React, { useState } from "react"
 import { IoIosAddCircle } from "react-icons/io"
 import "./BookOverview.css"
 
@@ -7,38 +7,43 @@ interface Props {
     number:number, title:string, published:string
 }
 
-const BookOverview: React.FC<Props> = (props) => {
-    const coverOverlay = useRef<HTMLDivElement>(null)
-    const addedOverlay = useRef<HTMLDivElement>(null)
+const BookOverview: React.FC<Props> = ({ cover, addToLibrary, number, title, published }) => {
+    const [justAdded, setJustAdded] = useState<boolean>(false)
+    // Som før: etter et museklikk skjules overlegget til musepekeren forlater omslaget
+    const [overlaySuppressed, setOverlaySuppressed] = useState<boolean>(false)
 
-    const show = ():void => {
-        if(coverOverlay != null) {
-            coverOverlay.current!.style.visibility = "visible"
-        }
+    const add = ():void => {
+        addToLibrary(number)
+        setOverlaySuppressed(true)
+        setJustAdded(true)
     }
-    const hide = ():void => {
-        if(coverOverlay != null) {
-            coverOverlay.current!.style.visibility = "hidden"
-        }
-    }
-    
+
     return(
-        <div className="books">
-            <div className="coversection" onMouseEnter={show} onMouseLeave={hide}>
-                <img className="cover" src={props.cover} alt="" ></img>
-                <div className="coveroverlay" ref={coverOverlay}>
-                    <IoIosAddCircle className="addbtn" title="Legg til i bibliotek" 
-                    onClick={() => {
-                        props.addToLibrary(props.number)
-                        coverOverlay.current!.style.visibility = "hidden"
-                        addedOverlay.current!.style.animation = "added 1s"
-                    }}/>
+        <li className="books">
+            <div className="coversection" onMouseLeave={() => setOverlaySuppressed(false)}>
+                <img className="cover" src={cover} alt="" />
+                <div className={`coveroverlay${overlaySuppressed ? " is-suppressed" : ""}`}>
+                    <button
+                        type="button"
+                        className="addbtn"
+                        title="Legg til i bibliotek"
+                        aria-label={`Legg ${title} til i biblioteket`}
+                        onClick={add}
+                    >
+                        <IoIosAddCircle aria-hidden="true" focusable="false"/>
+                    </button>
                 </div>
-                <div className="addedoverlay" ref={addedOverlay}><p className="added">Lagt til i biblioteket!</p></div>
+                <div
+                    className={`addedoverlay${justAdded ? " is-visible" : ""}`}
+                    onAnimationEnd={() => setJustAdded(false)}
+                    aria-hidden="true"
+                >
+                    <p className="added">Lagt til i biblioteket!</p>
+                </div>
             </div>
-            <h1 className="title">{props.title}</h1>
-            <p className="published"><b>{props.published}</b></p>
-        </div>
+            <h2 className="title">{title}</h2>
+            <p className="published"><b>{published}</b></p>
+        </li>
     )}
 
 export default BookOverview
