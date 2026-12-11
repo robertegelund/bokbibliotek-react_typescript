@@ -4,6 +4,7 @@ import BookOverview from "./BookOverview"
 import MyLibrary from "./MyLibrary"
 import LibraryOpener from "./LibraryOpener"
 import knausbooks from "../data/knausbooks"
+import { countText } from "../countText"
 import "./BookDataAndSearch.css"
 
 interface BookData {
@@ -11,8 +12,6 @@ interface BookData {
 }
 
 type LibraryState = "closed" | "open" | "closing"
-
-const countText = (n: number): string => `${n} ${n === 1 ? "bok" : "bøker"}`
 
 const BookDataAndSearch: React.FC = () => {
     const [books, setBooks] = useState<BookData[]>(knausbooks)

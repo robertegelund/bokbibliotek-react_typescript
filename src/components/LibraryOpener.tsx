@@ -1,5 +1,6 @@
 import React from "react"
 import { IoIosBook } from "react-icons/io"
+import { countText } from "../countText"
 import "./LibraryOpener.css"
 
 interface Props {
@@ -23,7 +24,7 @@ const LibraryOpener: React.FC<Props> = ({ bookCount, showLibrary, libraryOpen, t
                 <IoIosBook className="bookicon" aria-hidden="true" focusable="false"/>
                 <span className="bookcount" aria-hidden="true">{bookCount}</span>
                 Mitt bibliotek
-                <span className="visually-hidden">, {bookCount} {bookCount === 1 ? "bok" : "bøker"}</span>
+                <span className="visually-hidden">, {countText(bookCount)}</span>
             </button>
         </div>
     )
