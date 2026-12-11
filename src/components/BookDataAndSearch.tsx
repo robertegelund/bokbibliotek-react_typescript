@@ -1,4 +1,4 @@
-import React, {useState, useRef, useEffect, FormEvent, KeyboardEvent} from 'react'
+import React, {useState, useRef, useEffect, ChangeEvent, KeyboardEvent} from 'react'
 import { IoIosSearch, IoMdCloseCircle } from "react-icons/io"
 import BookOverview from "./BookOverview"
 import MyLibrary from "./MyLibrary"
@@ -37,9 +37,9 @@ const BookDataAndSearch: React.FC = () => {
         }
     }, [libraryState])
 
-    const bookSearch = (e:FormEvent<HTMLInputElement>) => {
+    const bookSearch = (e:ChangeEvent<HTMLInputElement>) => {
         // Bruker verdien i feltet direkte, slik at treffene alltid stemmer med det som er skrevet
-        const searchString = (e.target as HTMLInputElement).value.toLowerCase()
+        const searchString = e.currentTarget.value.toLowerCase()
         const result = knausbooks.filter(knausbook => knausbook.title.toLowerCase().includes(searchString))
         setBooks(result)
         setStatus(`${countText(result.length)} funnet`)
