@@ -1,9 +1,10 @@
-import React, {useState, useRef, useEffect, FormEvent, KeyboardEvent} from 'react'
+import React, {useState, useRef, useEffect, ChangeEvent, KeyboardEvent} from 'react'
 import { IoIosSearch, IoMdCloseCircle } from "react-icons/io"
 import BookOverview from "./BookOverview"
 import MyLibrary from "./MyLibrary"
 import LibraryOpener from "./LibraryOpener"
 import knausbooks from "../data/knausbooks"
+import { countText } from "../countText"
 import "./BookDataAndSearch.css"
 
 interface BookData {
@@ -11,8 +12,6 @@ interface BookData {
 }
 
 type LibraryState = "closed" | "open" | "closing"
-
-const countText = (n: number): string => `${n} ${n === 1 ? "bok" : "bøker"}`
 
 const BookDataAndSearch: React.FC = () => {
     const [books, setBooks] = useState<BookData[]>(knausbooks)
@@ -37,9 +36,9 @@ const BookDataAndSearch: React.FC = () => {
         }
     }, [libraryState])
 
-    const bookSearch = (e:FormEvent<HTMLInputElement>) => {
+    const bookSearch = (e:ChangeEvent<HTMLInputElement>) => {
         // Bruker verdien i feltet direkte, slik at treffene alltid stemmer med det som er skrevet
-        const searchString = (e.target as HTMLInputElement).value.toLowerCase()
+        const searchString = e.currentTarget.value.toLowerCase()
         const result = knausbooks.filter(knausbook => knausbook.title.toLowerCase().includes(searchString))
         setBooks(result)
         setStatus(`${countText(result.length)} funnet`)
@@ -59,9 +58,18 @@ const BookDataAndSearch: React.FC = () => {
         if (e.key === "Escape") hideLibrary()
     }
 
+    // Tittelen er unik i knausbooks og brukes som bokens identitet
+    const isInLibrary = (title:string):boolean => libraryBooks.some(libraryBook => libraryBook.title === title)
+
     const addToLibrary = (i:number):void => {
-        setLibraryBooks( prev => [...prev, books[i] ] );
-        setStatus(`${books[i].title} er lagt til i biblioteket. Du har ${countText(libraryBooks.length + 1)} i biblioteket.`)
+        const book = books[i]
+        // Samme bok skal bare ligge én gang i biblioteket
+        if (isInLibrary(book.title)) {
+            setStatus(`${book.title} er allerede i biblioteket.`)
+            return
+        }
+        setLibraryBooks( prev => [...prev, book ] );
+        setStatus(`${book.title} er lagt til i biblioteket. Du har ${countText(libraryBooks.length + 1)} i biblioteket.`)
     }
 
     const removeFromLibrary = (i:number):void => {
@@ -94,7 +102,7 @@ const BookDataAndSearch: React.FC = () => {
                 <ul className="bookcontainer" aria-label="Bøker">
                     {
                         books.map( (book, i) =>
-                            <BookOverview key={book.title} number={i} cover={book.cover} published={book.published} title={book.title} addToLibrary={addToLibrary} />
+                            <BookOverview key={book.title} number={i} cover={book.cover} published={book.published} title={book.title} inLibrary={isInLibrary(book.title)} addToLibrary={addToLibrary} />
                     )}
                 </ul>
             </main>
@@ -119,7 +127,7 @@ const BookDataAndSearch: React.FC = () => {
                 <ul className="librarylist">
                     {
                         libraryBooks.map( (libraryBook, i) =>
-                            <MyLibrary key={i} number={i} cover={libraryBook.cover} title={libraryBook.title} removeFromLibrary={removeFromLibrary} />
+                            <MyLibrary key={libraryBook.title} number={i} cover={libraryBook.cover} title={libraryBook.title} removeFromLibrary={removeFromLibrary} />
                     )}
                 </ul>
             </section>

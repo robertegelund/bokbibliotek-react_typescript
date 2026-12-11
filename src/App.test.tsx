@@ -40,3 +40,13 @@ test('søk viser riktig antall treff med en gang', async () => {
   expect(screen.getAllByRole('listitem')).toHaveLength(1);
   expect(screen.getByRole('status')).toHaveTextContent('1 bok funnet');
 });
+
+test('samme bok legges bare til én gang', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  const add = screen.getByRole('button', { name: 'Legg Ute av verden til i biblioteket' });
+  await user.click(add);
+  await user.click(add);
+  expect(screen.getByRole('status')).toHaveTextContent('Ute av verden er allerede i biblioteket.');
+  expect(screen.getByRole('button', { name: /mitt bibliotek, 1 bok/i })).toBeInTheDocument();
+});
